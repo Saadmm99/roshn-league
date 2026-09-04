@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "دوري روشن"
+description = "منصة رياضية عربية احترافية لمتابعة دوري روشن السعودي، مبارياته ونتائجه وترتيبه وفرقِه ولاعبيه وتحديثاته، مع بنية آمنة قابلة للتوسع."
+version = "1.0.0"
+id = "artifacts/douri-roshan"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18424
+
+[services.development]
+run = "pnpm --filter @workspace/douri-roshan run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/douri-roshan", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/douri-roshan/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18424"
+BASE_PATH = "/"
