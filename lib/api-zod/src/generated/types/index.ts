@@ -8,3 +8,14 @@
 
 export * from './bootstrapMetadata';
 export * from './healthStatus';
+export * from './listMatchesParams';
+export * from './listMatchesScope';
+export * from './listStandingsParams';
+export * from './liveSnapshot';
+export * from './matchDetail';
+export * from './matchEvent';
+export * from './matchEventType';
+export * from './matchStatus';
+export * from './matchSummary';
+export * from './standingRow';
+export * from './teamSummary';

@@ -12,6 +12,12 @@ tags:
     description: Health operations
   - name: bootstrap
     description: Public application bootstrap metadata
+  - name: matches
+    description: Fixtures, results, and match details
+  - name: standings
+    description: League table
+  - name: realtime
+    description: Live refresh metadata
 paths:
   /healthz:
     get:
@@ -39,6 +45,87 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/BootstrapMetadata"
+  /matches:
+    get:
+      operationId: listMatches
+      tags: [matches]
+      summary: List league matches
+      description: Returns today's fixtures, upcoming matches, results, or all available matches.
+      parameters:
+        - name: scope
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [today, upcoming, results, all]
+            default: today
+        - name: season
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Match list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MatchSummary"
+  /matches/{id}:
+    get:
+      operationId: getMatch
+      tags: [matches]
+      summary: Get match details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Match details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchDetail"
+        "404":
+          description: Match not found
+  /standings:
+    get:
+      operationId: listStandings
+      tags: [standings]
+      summary: List league standings
+      parameters:
+        - name: season
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: League standings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StandingRow"
+  /realtime/snapshot:
+    get:
+      operationId: getLiveSnapshot
+      tags: [realtime]
+      summary: Get the latest live update snapshot
+      description: Returns a small versioned snapshot for low-pressure client refresh and live state recovery.
+      responses:
+        "200":
+          description: Live update snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiveSnapshot"
 components:
   schemas:
     HealthStatus:
@@ -79,4 +166,136 @@ components:
         - database
         - authentication
         - storage
+    TeamSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        shortName:
+          type: string
+        mark:
+          type: string
+        color:
+          type: string
+      required: [id, name, shortName, mark, color]
+    MatchStatus:
+      type: string
+      enum: [live, upcoming, finished, postponed, cancelled]
+    MatchSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        competition:
+          type: string
+        round:
+          type: string
+        home:
+          $ref: "#/components/schemas/TeamSummary"
+        away:
+          $ref: "#/components/schemas/TeamSummary"
+        homeScore:
+          type: ["number", "null"]
+        awayScore:
+          type: ["number", "null"]
+        time:
+          type: string
+        dateLabel:
+          type: string
+        scheduledAt:
+          type: string
+          format: date-time
+        status:
+          $ref: "#/components/schemas/MatchStatus"
+        venue:
+          type: ["string", "null"]
+      required:
+        - id
+        - competition
+        - round
+        - home
+        - away
+        - homeScore
+        - awayScore
+        - time
+        - dateLabel
+        - scheduledAt
+        - status
+        - venue
+    MatchEvent:
+      type: object
+      properties:
+        id:
+          type: string
+        minute:
+          type: number
+        addedMinute:
+          type: ["number", "null"]
+        type:
+          type: string
+          enum: [goal, yellow_card, red_card, substitution, var, penalty_missed, kickoff, halftime, fulltime]
+        team:
+          $ref: "#/components/schemas/TeamSummary"
+        player:
+          type: ["string", "null"]
+        detail:
+          type: ["string", "null"]
+      required: [id, minute, addedMinute, type, team, player, detail]
+    MatchDetail:
+      allOf:
+        - $ref: "#/components/schemas/MatchSummary"
+        - type: object
+          properties:
+            stadium:
+              type: ["string", "null"]
+            events:
+              type: array
+              items:
+                $ref: "#/components/schemas/MatchEvent"
+          required: [stadium, events]
+    StandingRow:
+      type: object
+      properties:
+        rank:
+          type: number
+        team:
+          $ref: "#/components/schemas/TeamSummary"
+        played:
+          type: number
+        won:
+          type: number
+        drawn:
+          type: number
+        lost:
+          type: number
+        goalsFor:
+          type: number
+        goalsAgainst:
+          type: number
+        goalDifference:
+          type: number
+        points:
+          type: number
+        form:
+          type: array
+          items:
+            type: string
+      required: [rank, team, played, won, drawn, lost, goalsFor, goalsAgainst, goalDifference, points, form]
+    LiveSnapshot:
+      type: object
+      properties:
+        version:
+          type: number
+        updatedAt:
+          type: string
+          format: date-time
+        activeMatchIds:
+          type: array
+          items:
+            type: string
+        message:
+          type: string
+      required: [version, updatedAt, activeMatchIds, message]
 

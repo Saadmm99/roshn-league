@@ -21,3 +21,114 @@ export interface BootstrapMetadata {
   storage: string;
 }
 
+export interface TeamSummary {
+  id: string;
+  name: string;
+  shortName: string;
+  mark: string;
+  color: string;
+}
+
+export type MatchStatus = typeof MatchStatus[keyof typeof MatchStatus];
+
+
+export const MatchStatus = {
+  live: 'live',
+  upcoming: 'upcoming',
+  finished: 'finished',
+  postponed: 'postponed',
+  cancelled: 'cancelled',
+} as const;
+
+export interface MatchSummary {
+  id: string;
+  competition: string;
+  round: string;
+  home: TeamSummary;
+  away: TeamSummary;
+  /** @nullable */
+  homeScore: number | null;
+  /** @nullable */
+  awayScore: number | null;
+  time: string;
+  dateLabel: string;
+  scheduledAt: string;
+  status: MatchStatus;
+  /** @nullable */
+  venue: string | null;
+}
+
+export type MatchEventType = typeof MatchEventType[keyof typeof MatchEventType];
+
+
+export const MatchEventType = {
+  goal: 'goal',
+  yellow_card: 'yellow_card',
+  red_card: 'red_card',
+  substitution: 'substitution',
+  var: 'var',
+  penalty_missed: 'penalty_missed',
+  kickoff: 'kickoff',
+  halftime: 'halftime',
+  fulltime: 'fulltime',
+} as const;
+
+export interface MatchEvent {
+  id: string;
+  minute: number;
+  /** @nullable */
+  addedMinute: number | null;
+  type: MatchEventType;
+  team: TeamSummary;
+  /** @nullable */
+  player: string | null;
+  /** @nullable */
+  detail: string | null;
+}
+
+export type MatchDetail = MatchSummary & ({
+  /** @nullable */
+  stadium: string | null;
+  events: MatchEvent[];
+});
+
+export interface StandingRow {
+  rank: number;
+  team: TeamSummary;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  goalDifference: number;
+  points: number;
+  form: string[];
+}
+
+export interface LiveSnapshot {
+  version: number;
+  updatedAt: string;
+  activeMatchIds: string[];
+  message: string;
+}
+
+export type ListMatchesParams = {
+scope?: ListMatchesScope;
+season?: string;
+};
+
+export type ListMatchesScope = typeof ListMatchesScope[keyof typeof ListMatchesScope];
+
+
+export const ListMatchesScope = {
+  today: 'today',
+  upcoming: 'upcoming',
+  results: 'results',
+  all: 'all',
+} as const;
+
+export type ListStandingsParams = {
+season?: string;
+};
+

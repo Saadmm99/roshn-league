@@ -17,7 +17,13 @@ import type {
 
 import type {
   BootstrapMetadata,
-  HealthStatus
+  HealthStatus,
+  ListMatchesParams,
+  ListStandingsParams,
+  LiveSnapshot,
+  MatchDetail,
+  MatchSummary,
+  StandingRow
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -191,6 +197,330 @@ export function useGetBootstrap<TData = Awaited<ReturnType<typeof getBootstrap>>
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetBootstrapQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListMatchesUrl = (params?: ListMatchesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/matches?${stringifiedParams}` : `/api/matches`
+}
+
+/**
+ * Returns today's fixtures, upcoming matches, results, or all available matches.
+ * @summary List league matches
+ */
+export const listMatches = async (params?: ListMatchesParams, options?: Parameters<typeof customFetch>[1]): Promise<MatchSummary[]> => {
+
+  return customFetch<MatchSummary[]>(getListMatchesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMatchesQueryKey = (params?: ListMatchesParams,) => {
+    return [
+    `/api/matches`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListMatchesQueryOptions = <TData = Awaited<ReturnType<typeof listMatches>>, TError = ErrorType<unknown>>(params?: ListMatchesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMatches>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMatchesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMatches>>> = ({ signal }) => listMatches(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMatches>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListMatchesQueryResult = NonNullable<Awaited<ReturnType<typeof listMatches>>>
+export type ListMatchesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List league matches
+ */
+
+export function useListMatches<TData = Awaited<ReturnType<typeof listMatches>>, TError = ErrorType<unknown>>(
+ params?: ListMatchesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMatches>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListMatchesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetMatchUrl = (id: string,) => {
+
+
+
+
+  return `/api/matches/${id}`
+}
+
+/**
+ * @summary Get match details
+ */
+export const getMatch = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<MatchDetail> => {
+
+  return customFetch<MatchDetail>(getGetMatchUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMatchQueryKey = (id: string,) => {
+    return [
+    `/api/matches/${id}`
+    ] as const;
+    }
+
+
+export const getGetMatchQueryOptions = <TData = Awaited<ReturnType<typeof getMatch>>, TError = ErrorType<void>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMatch>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMatchQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMatch>>> = ({ signal }) => getMatch(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMatch>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMatchQueryResult = NonNullable<Awaited<ReturnType<typeof getMatch>>>
+export type GetMatchQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get match details
+ */
+
+export function useGetMatch<TData = Awaited<ReturnType<typeof getMatch>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMatch>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMatchQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListStandingsUrl = (params?: ListStandingsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/standings?${stringifiedParams}` : `/api/standings`
+}
+
+/**
+ * @summary List league standings
+ */
+export const listStandings = async (params?: ListStandingsParams, options?: Parameters<typeof customFetch>[1]): Promise<StandingRow[]> => {
+
+  return customFetch<StandingRow[]>(getListStandingsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListStandingsQueryKey = (params?: ListStandingsParams,) => {
+    return [
+    `/api/standings`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListStandingsQueryOptions = <TData = Awaited<ReturnType<typeof listStandings>>, TError = ErrorType<unknown>>(params?: ListStandingsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listStandings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListStandingsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listStandings>>> = ({ signal }) => listStandings(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listStandings>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListStandingsQueryResult = NonNullable<Awaited<ReturnType<typeof listStandings>>>
+export type ListStandingsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List league standings
+ */
+
+export function useListStandings<TData = Awaited<ReturnType<typeof listStandings>>, TError = ErrorType<unknown>>(
+ params?: ListStandingsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listStandings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListStandingsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetLiveSnapshotUrl = () => {
+
+
+
+
+  return `/api/realtime/snapshot`
+}
+
+/**
+ * Returns a small versioned snapshot for low-pressure client refresh and live state recovery.
+ * @summary Get the latest live update snapshot
+ */
+export const getLiveSnapshot = async ( options?: Parameters<typeof customFetch>[1]): Promise<LiveSnapshot> => {
+
+  return customFetch<LiveSnapshot>(getGetLiveSnapshotUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLiveSnapshotQueryKey = () => {
+    return [
+    `/api/realtime/snapshot`
+    ] as const;
+    }
+
+
+export const getGetLiveSnapshotQueryOptions = <TData = Awaited<ReturnType<typeof getLiveSnapshot>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLiveSnapshot>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLiveSnapshotQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLiveSnapshot>>> = ({ signal }) => getLiveSnapshot({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLiveSnapshot>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLiveSnapshotQueryResult = NonNullable<Awaited<ReturnType<typeof getLiveSnapshot>>>
+export type GetLiveSnapshotQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get the latest live update snapshot
+ */
+
+export function useGetLiveSnapshot<TData = Awaited<ReturnType<typeof getLiveSnapshot>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLiveSnapshot>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLiveSnapshotQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

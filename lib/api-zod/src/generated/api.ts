@@ -34,3 +34,136 @@ export const GetBootstrapResponse = zod.object({
 })
 
 
+/**
+ * Returns today's fixtures, upcoming matches, results, or all available matches.
+ * @summary List league matches
+ */
+export const listMatchesQueryScopeDefault = `today`;
+
+export const ListMatchesQueryParams = zod.object({
+  "scope": zod.enum(['today', 'upcoming', 'results', 'all']).default(listMatchesQueryScopeDefault),
+  "season": zod.coerce.string().optional()
+})
+
+export const ListMatchesResponseItem = zod.object({
+  "id": zod.string(),
+  "competition": zod.string(),
+  "round": zod.string(),
+  "home": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "shortName": zod.string(),
+  "mark": zod.string(),
+  "color": zod.string()
+}),
+  "away": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "shortName": zod.string(),
+  "mark": zod.string(),
+  "color": zod.string()
+}),
+  "homeScore": zod.number().nullable(),
+  "awayScore": zod.number().nullable(),
+  "time": zod.string(),
+  "dateLabel": zod.string(),
+  "scheduledAt": zod.coerce.date(),
+  "status": zod.enum(['live', 'upcoming', 'finished', 'postponed', 'cancelled']),
+  "venue": zod.string().nullable()
+})
+export const ListMatchesResponse = zod.array(ListMatchesResponseItem)
+
+
+/**
+ * @summary Get match details
+ */
+export const GetMatchParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetMatchResponse = zod.object({
+  "id": zod.string(),
+  "competition": zod.string(),
+  "round": zod.string(),
+  "home": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "shortName": zod.string(),
+  "mark": zod.string(),
+  "color": zod.string()
+}),
+  "away": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "shortName": zod.string(),
+  "mark": zod.string(),
+  "color": zod.string()
+}),
+  "homeScore": zod.number().nullable(),
+  "awayScore": zod.number().nullable(),
+  "time": zod.string(),
+  "dateLabel": zod.string(),
+  "scheduledAt": zod.coerce.date(),
+  "status": zod.enum(['live', 'upcoming', 'finished', 'postponed', 'cancelled']),
+  "venue": zod.string().nullable()
+}).and(zod.object({
+  "stadium": zod.string().nullable(),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "minute": zod.number(),
+  "addedMinute": zod.number().nullable(),
+  "type": zod.enum(['goal', 'yellow_card', 'red_card', 'substitution', 'var', 'penalty_missed', 'kickoff', 'halftime', 'fulltime']),
+  "team": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "shortName": zod.string(),
+  "mark": zod.string(),
+  "color": zod.string()
+}),
+  "player": zod.string().nullable(),
+  "detail": zod.string().nullable()
+}))
+}))
+
+
+/**
+ * @summary List league standings
+ */
+export const ListStandingsQueryParams = zod.object({
+  "season": zod.coerce.string().optional()
+})
+
+export const ListStandingsResponseItem = zod.object({
+  "rank": zod.number(),
+  "team": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "shortName": zod.string(),
+  "mark": zod.string(),
+  "color": zod.string()
+}),
+  "played": zod.number(),
+  "won": zod.number(),
+  "drawn": zod.number(),
+  "lost": zod.number(),
+  "goalsFor": zod.number(),
+  "goalsAgainst": zod.number(),
+  "goalDifference": zod.number(),
+  "points": zod.number(),
+  "form": zod.array(zod.string())
+})
+export const ListStandingsResponse = zod.array(ListStandingsResponseItem)
+
+
+/**
+ * Returns a small versioned snapshot for low-pressure client refresh and live state recovery.
+ * @summary Get the latest live update snapshot
+ */
+export const GetLiveSnapshotResponse = zod.object({
+  "version": zod.number(),
+  "updatedAt": zod.coerce.date(),
+  "activeMatchIds": zod.array(zod.string()),
+  "message": zod.string()
+})
+
+
