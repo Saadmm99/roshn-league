@@ -1,6 +1,6 @@
-# [Project name]
+# دوري روشن
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+منصة رياضية عربية لمتابعة دوري روشن السعودي، مبنية تدريجيًا على مراحل مع فصل واضح بين بيانات الـAPI والتعديلات اليدوية.
 
 ## Run & Operate
 
@@ -19,26 +19,38 @@ _Replace the heading above with the project's name, and this line with one sente
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
+- Frontend: React + Vite + Wouter + TanStack Query
+- External data foundation: Supabase Auth, PostgreSQL, Storage, and RLS through the connected Supabase integration
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/douri-roshan/` — the deployable Arabic RTL web app
+- `artifacts/api-server/` — shared API service mounted at `/api`
+- `lib/api-spec/openapi.yaml` — source of truth for API contracts
+- `lib/db/src/schema/league.ts` — Drizzle representation of the domain schema
+- `supabase/migrations/20260904000000_initial_schema.sql` — Supabase schema, RLS, and storage policies
+- `docs/phase-1-foundation.md` — Phase 1 implementation notes
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- The product is delivered in explicit phases; Phase 1 intentionally stops at foundation and avoids prematurely building public feature screens.
+- API contracts remain OpenAPI-first so typed React hooks and server validation can be regenerated consistently.
+- Supabase is the source of truth for auth, data, storage, and RLS; the REST connector cannot execute DDL, so the full idempotent SQL migration is kept in-repo for the Supabase SQL editor.
+- Sports records carry `source` metadata and manual overrides so later sync jobs cannot erase administrator corrections.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+The target product is an Arabic, RTL, mobile-first companion for Saudi Roshn League fixtures, results, standings, teams, players, statistics, and a live updates timeline. Public browsing requires no account; only admin operations require authenticated role checks.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Keep all user-facing copy in Arabic and avoid exposing the user's personal name or username in project-visible identifiers.
+- Build and present one approved phase at a time, stopping for confirmation before the next phase.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- The Supabase REST connection is suitable for data access but does not provide SQL DDL execution; keep schema changes in the checked-in migration and apply them through Supabase's SQL editor.
+- Never place sports-provider keys or Supabase service keys in frontend code, generated client files, or repository text.
 
 ## Pointers
 

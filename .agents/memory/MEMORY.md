@@ -1,0 +1,1 @@
+- [Supabase DDL workflow](supabase-ddl.md) — keep schema/RLS/storage DDL in an idempotent SQL migration; connector REST is for runtime data access.
